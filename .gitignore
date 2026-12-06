@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.venv/
+profile.md
+settings.json
+CLAUDE.md
