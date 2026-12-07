@@ -24,7 +24,7 @@ from settings_store import (
 from theme import BACKGROUND, BODY_FONT_SIZE, FONT_FAMILY
 
 DIALOG_PADDING_PIXELS: int = 24
-NAME_COLUMN_MIN_WIDTH: int = 150
+NAME_COLUMN_MIN_WIDTH: int = 190
 HINT_WRAP_PIXELS: int = 360
 SLIDER_LENGTH_PIXELS: int = 240
 VALUE_LABEL_WIDTH_CHARS: int = 6
@@ -44,7 +44,7 @@ class SettingsDialog:
         self.result: Settings | None = None
         self.next_row: int = 0
         self.window = tkinter.Toplevel(parent)
-        self.window.title("Inställningar")
+        self.window.title("Settings")
         self.window.configure(bg=BACKGROUND)
         self.window.transient(parent)
         self.window.resizable(False, False)
@@ -62,29 +62,29 @@ class SettingsDialog:
         self.body.columnconfigure(0, minsize=NAME_COLUMN_MIN_WIDTH)
         self.body.columnconfigure(1, weight=1)
 
-        self._add_section("Ljud", first=True)
+        self._add_section("Audio", first=True)
         self._build_device_setting()
-        self._build_choice_setting("Känslighet", self.sensitivity_var, list(SENSITIVITY_THRESHOLDS),
-                                   "Höj om frågor inte hörs. Stapeln i huvudfönstret visar när tal registreras.")
-        self._build_slider_setting("Paus efter fråga", self.silence_var, SILENCE_SECONDS_LIMITS, "{:.1f} s",
-                                   "Så länge ska agenten vara tyst innan frågan anses slut.")
-        self._build_choice_setting("Taligenkänning", self.whisper_var, list(WHISPER_MODELS),
-                                   "small är bäst på svenska men långsammare. Välj base om det går trögt.")
+        self._build_choice_setting("Sensitivity", self.sensitivity_var, list(SENSITIVITY_THRESHOLDS),
+                                   "Raise if questions are not picked up. The bar in the main window shows when speech is detected.")
+        self._build_slider_setting("Pause after question", self.silence_var, SILENCE_SECONDS_LIMITS, "{:.1f} s",
+                                   "How long the agent must be silent before the question counts as finished.")
+        self._build_choice_setting("Speech recognition", self.whisper_var, list(WHISPER_MODELS),
+                                   "small is the most accurate but slower. Choose base if it feels sluggish.")
 
-        self._add_section("Utseende")
-        self._build_slider_setting("Textstorlek", self.font_var, FONT_SIZE_LIMITS, "{:.0f}", "")
-        self._build_slider_setting("Genomskinlighet", self.transparency_var, TRANSPARENCY_PERCENT_LIMITS, "{:.0f} %", "")
-        control = self._add_setting("Fönster", "")
-        ttk.Checkbutton(control, text="Håll överst", variable=self.topmost_var).pack(anchor="w")
+        self._add_section("Appearance")
+        self._build_slider_setting("Text size", self.font_var, FONT_SIZE_LIMITS, "{:.0f}", "")
+        self._build_slider_setting("Transparency", self.transparency_var, TRANSPARENCY_PERCENT_LIMITS, "{:.0f} %", "")
+        control = self._add_setting("Window", "")
+        ttk.Checkbutton(control, text="Keep on top", variable=self.topmost_var).pack(anchor="w")
 
-        self._add_section("Profil")
-        control = self._add_setting("Dina uppgifter", "Stödpunkterna bygger bara på det du skriver här.")
-        ttk.Button(control, text="Redigera profil…", command=on_edit_profile).pack(anchor="w")
+        self._add_section("Profile")
+        control = self._add_setting("Your details", "The answer hints are built only on what you write here.")
+        ttk.Button(control, text="Edit profile…", command=on_edit_profile).pack(anchor="w")
 
         buttons = ttk.Frame(self.body)
         buttons.grid(row=self.next_row, column=0, columnspan=2, sticky="e", pady=(28, 0))
-        ttk.Button(buttons, text="Avbryt", command=self.window.destroy).pack(side="left", padx=(0, 8))
-        ttk.Button(buttons, text="Spara", style="Primary.TButton", command=self._save).pack(side="left")
+        ttk.Button(buttons, text="Cancel", command=self.window.destroy).pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Save", style="Primary.TButton", command=self._save).pack(side="left")
         self.window.bind("<Escape>", lambda event: self.window.destroy())
         self.window.bind("<Return>", lambda event: self._save())
 
@@ -113,11 +113,11 @@ class SettingsDialog:
         return control
 
     def _build_device_setting(self) -> None:
-        control = self._add_setting("Ljudkälla", "Välj BlackHole 2ch för att fånga agentens röst.")
+        control = self._add_setting("Audio source", "Choose BlackHole 2ch to capture the agent's voice.")
         self.device_box = ttk.Combobox(control, textvariable=self.device_var, state="readonly",
                                        values=self.list_devices(), font=COMBOBOX_FONT)
         self.device_box.pack(side="left", fill="x", expand=True)
-        ttk.Button(control, text="Uppdatera", command=self._refresh_devices).pack(side="left", padx=(8, 0))
+        ttk.Button(control, text="Refresh", command=self._refresh_devices).pack(side="left", padx=(8, 0))
 
     def _refresh_devices(self) -> None:
         self.device_box.configure(values=self.list_devices())
@@ -139,7 +139,7 @@ class SettingsDialog:
 
     def _save(self) -> None:
         if not self.device_var.get():
-            messagebox.showwarning("Välj ljudkälla", "Välj vilken ljudkälla som ska lyssnas på.", parent=self.window)
+            messagebox.showwarning("Choose audio source", "Choose which audio source to listen to.", parent=self.window)
             return
         new_settings = replace(
             self.original,

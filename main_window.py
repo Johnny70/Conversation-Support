@@ -36,7 +36,7 @@ class MainWindow:
         self.settings = settings
 
         self.root = tkinter.Tk()
-        self.root.title("Samtalsstöd")
+        self.root.title("Conversation Support")
         self.root.minsize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         self.root.geometry(settings.window_geometry)
         apply_theme(self.root)
@@ -48,13 +48,13 @@ class MainWindow:
         self.panel = AnswerPanel(frame, settings.font_size)
         self.panel.pack(fill="both", expand=True)
 
-        ttk.Label(frame, text="Testa utan ljud – skriv en fråga:", style="Muted.TLabel").pack(anchor="w", pady=(16, 4))
+        ttk.Label(frame, text="Try without audio – type a question:", style="Muted.TLabel").pack(anchor="w", pady=(16, 4))
         test_row = ttk.Frame(frame)
         test_row.pack(fill="x")
         self.question_entry = ttk.Entry(test_row)
         self.question_entry.pack(side="left", fill="x", expand=True)
         self.question_entry.bind("<Return>", lambda event: self._ask_typed_question())
-        ttk.Button(test_row, text="Fråga", command=self._ask_typed_question).pack(side="left", padx=(8, 0))
+        ttk.Button(test_row, text="Ask", command=self._ask_typed_question).pack(side="left", padx=(8, 0))
 
         self._apply_display_settings()
         self.root.protocol("WM_DELETE_WINDOW", self._close)
@@ -68,8 +68,8 @@ class MainWindow:
         """Profile first, then audio source, then start listening on its own."""
         if profile_is_unfilled(load_profile(PROFILE_PATH)):
             messagebox.showinfo(
-                "Börja med din profil",
-                "Skriv först in dina riktiga uppgifter. Stödpunkterna byggs bara på det du skriver här.",
+                "Start with your profile",
+                "First write your real details. The answer hints are built only on what you write here.",
                 parent=self.root,
             )
             self._edit_profile()

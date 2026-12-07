@@ -28,15 +28,15 @@ from transcribe import load_model, transcribe_utterance
 
 logger = logging.getLogger("samtalsstod.pipeline")
 
-EMPTY_PROFILE_MESSAGE: str = "Din profil är tom. Öppna Inställningar → Redigera profil och skriv in dina uppgifter."
+EMPTY_PROFILE_MESSAGE: str = "Your profile is empty. Open Settings → Edit profile and write down your details."
 
 
 def describe_start_error(error: Exception) -> str:
     if isinstance(error, ValueError):
-        return "Ljudkällan hittades inte. Välj en annan under Inställningar."
+        return "Audio source not found. Pick another one in Settings."
     if isinstance(error, sounddevice.PortAudioError):
-        return "Kunde inte öppna ljudkällan. Kontrollera att mikrofonåtkomst är tillåten för programmet."
-    return f"Kunde inte starta: {error}"
+        return "Could not open the audio source. Check that microphone access is allowed for this program."
+    return f"Could not start: {error}"
 
 
 class Pipeline:

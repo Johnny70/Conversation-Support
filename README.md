@@ -1,43 +1,43 @@
-# Samtalsstöd
+# Conversation Support
 
-Lyssnar på agentens röst, skriver ut frågan och visar korta stödpunkter ur din egen profil.
-Du svarar själv, med egna ord. Allt är gratis: Whisper körs lokalt och stödpunkterna går via
-din Claude-prenumeration (`claude -p`).
+Listens to the voice of an AI interviewer, transcribes the question and shows short answer hints
+taken from your own profile. You answer yourself, in your own words. Everything is free: Whisper
+runs locally and the hints go through your Claude subscription (`claude -p`).
 
-## Installera på Mac
+## Install on Mac
 1. `brew install blackhole-2ch`
-2. Öppna *Audio MIDI Setup* → skapa **Multi-Output Device** med dina hörlurar + BlackHole 2ch,
-   och sätt det som ljudutgång. Då hör du agenten och BlackHole får en kopia.
+2. Open *Audio MIDI Setup* → create a **Multi-Output Device** with your headphones + BlackHole 2ch
+   and set it as the sound output. You hear the agent and BlackHole gets a copy.
 3. `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
-4. Installera Claude Code och logga in (`claude`), så att `claude -p` fungerar.
+4. Install Claude Code and log in (`claude`) so that `claude -p` works.
 
-## Starta
+## Start
 ```
 python main.py
 ```
-Första gången guidas du: profil → ljudkälla (välj *BlackHole 2ch*) → lyssning startar själv.
-Mac frågar om mikrofonåtkomst för terminalen (BlackHole räknas som ingång) – tillåt.
+First run guides you: profile → audio source (choose *BlackHole 2ch*) → listening starts by itself.
+macOS asks for microphone access for the terminal (BlackHole counts as an input) – allow it.
 
-## Använda
-- **Stapeln** under statusraden visar ljudnivån. Strecket är gränsen där tal registreras;
-  ligger stapeln aldrig över strecket när agenten pratar: höj *Känslighet* i Inställningar.
-- **Föregående / Nästa** bläddrar bland tidigare frågor.
-- **Testfråga:** skriv en fråga längst ned för att prova utan ljud.
-- Fönstrets plats och alla inställningar sparas. Dra fönstret till sekundärskärmen en gång.
-- Profilen läses om vid varje fråga, så ändringar gäller direkt.
+## Use
+- **The bar** under the status line shows the audio level. The tick is where speech is detected;
+  if the bar never passes the tick while the agent talks, raise *Sensitivity* in Settings.
+- **Previous / Next** browse earlier questions.
+- **Test question:** type a question at the bottom to try without audio.
+- Window position and all settings are saved. Drag the window to your second screen once.
+- The profile is re-read for every question, so edits apply immediately.
 
-## Filer
-| Fil | Ansvar |
+## Files
+| File | Responsibility |
 |---|---|
-| `main.py` | startpunkt |
-| `main_window.py` | huvudfönstret och dialogerna |
-| `toolbar.py`, `level_meter.py`, `answer_panel.py` | delar av fönstret |
-| `settings_dialog.py`, `profile_dialog.py` | dialoger |
-| `pipeline.py` | ljud → text → stödpunkter på bakgrundstrådar |
-| `audio_capture.py`, `utterance_splitter.py` | ljudinläsning och frågeavgränsning |
-| `transcribe.py`, `answer_hints.py` | Whisper och Claude |
+| `main.py` | entry point |
+| `main_window.py` | the main window and dialogs |
+| `toolbar.py`, `level_meter.py`, `answer_panel.py` | parts of the window |
+| `settings_dialog.py`, `profile_dialog.py` | dialogs |
+| `pipeline.py` | audio → text → hints on background threads |
+| `audio_capture.py`, `utterance_splitter.py` | audio input and question detection |
+| `transcribe.py`, `answer_hints.py` | Whisper and Claude |
 | `settings_store.py`, `profile_store.py`, `history.py` | data |
-| `theme.py` | färger och stil |
+| `theme.py` | colours and style |
 
 ## Test
 ```

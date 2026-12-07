@@ -11,7 +11,7 @@ from tkinter import ttk
 from history import History
 from theme import BACKGROUND, FONT_FAMILY, MUTED, TEXT
 
-EMPTY_STATE_TEXT: str = "Väntar på första frågan.\nTryck Starta, eller skriv en testfråga nedanför."
+EMPTY_STATE_TEXT: str = "Waiting for the first question.\nPress Start, or type a test question below."
 QUESTION_FONT_SIZE: int = 14
 MIN_WRAP_PIXELS: int = 200
 SIDE_PADDING_PIXELS: int = 8
@@ -32,11 +32,11 @@ class AnswerPanel(ttk.Frame):
 
         navigation = ttk.Frame(self)
         navigation.pack(fill="x", pady=(8, 0))
-        self.previous_button = ttk.Button(navigation, text="‹ Föregående", command=self._go_previous)
+        self.previous_button = ttk.Button(navigation, text="‹ Previous", command=self._go_previous)
         self.previous_button.pack(side="left")
         self.position_label = ttk.Label(navigation, style="Muted.TLabel", width=8, anchor="center")
         self.position_label.pack(side="left", padx=8)
-        self.next_button = ttk.Button(navigation, text="Nästa ›", command=self._go_next)
+        self.next_button = ttk.Button(navigation, text="Next ›", command=self._go_next)
         self.next_button.pack(side="left")
 
         self.bind("<Configure>", self._update_wraplength)
@@ -75,6 +75,6 @@ class AnswerPanel(ttk.Frame):
         else:
             self.question_label.configure(text=f"“{entry.question}”")
             self.hint_label.configure(text=entry.hints, fg=TEXT)
-            self.position_label.configure(text=f"{self.history.position + 1} av {len(self.history.entries)}")
+            self.position_label.configure(text=f"{self.history.position + 1} of {len(self.history.entries)}")
         self.previous_button.configure(state="normal" if self.history.can_go_previous() else "disabled")
         self.next_button.configure(state="normal" if self.history.can_go_next() else "disabled")

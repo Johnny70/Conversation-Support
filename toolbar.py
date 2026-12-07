@@ -13,12 +13,12 @@ from level_meter import LevelMeter
 from theme import ACCENT, BACKGROUND, ERROR, FONT_FAMILY, MUTED, OK, WARN
 
 STATUS_DISPLAY: dict[str, tuple[str, str]] = {
-    "stopped": ("Lyssnar inte", MUTED),
-    "loading": ("Förbereder taligenkänning… (första gången kan ta några minuter)", WARN),
-    "listening": ("Lyssnar", OK),
-    "hearing": ("Hör en fråga…", ACCENT),
-    "transcribing": ("Skriver ut frågan…", ACCENT),
-    "thinking": ("Tar fram stödpunkter…", ACCENT),
+    "stopped": ("Not listening", MUTED),
+    "loading": ("Preparing speech recognition… (the first time can take a few minutes)", WARN),
+    "listening": ("Listening", OK),
+    "hearing": ("Hearing a question…", ACCENT),
+    "transcribing": ("Transcribing the question…", ACCENT),
+    "thinking": ("Preparing answer hints…", ACCENT),
 }
 RUNNING_STATUSES: tuple[str, ...] = ("listening", "hearing", "transcribing", "thinking")
 
@@ -42,7 +42,7 @@ class Toolbar(ttk.Frame):
         self.columnconfigure(1, weight=1)
         self.toggle_button = ttk.Button(self, command=on_toggle)
         self.toggle_button.grid(row=0, column=2, padx=(8, 8))
-        ttk.Button(self, text="Inställningar", command=on_open_settings).grid(row=0, column=3)
+        ttk.Button(self, text="Settings", command=on_open_settings).grid(row=0, column=3)
         self.meter = LevelMeter(self, speech_threshold)
         self.meter.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(10, 0))
         self._show("stopped")
@@ -76,8 +76,8 @@ class Toolbar(ttk.Frame):
         self.dot_label.configure(fg=color)
         self.status_label.configure(text=text)
         if self.status_code in RUNNING_STATUSES:
-            self.toggle_button.configure(text="Stoppa", style="TButton", state="normal")
+            self.toggle_button.configure(text="Stop", style="TButton", state="normal")
         elif self.status_code == "loading":
-            self.toggle_button.configure(text="Starta", style="Primary.TButton", state="disabled")
+            self.toggle_button.configure(text="Start", style="Primary.TButton", state="disabled")
         else:
-            self.toggle_button.configure(text="Starta", style="Primary.TButton", state="normal")
+            self.toggle_button.configure(text="Start", style="Primary.TButton", state="normal")

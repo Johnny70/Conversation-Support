@@ -12,8 +12,8 @@ from theme import BACKGROUND, BODY_FONT_SIZE, FONT_FAMILY, PANEL, TEXT
 
 DIALOG_GEOMETRY: str = "620x560"
 INTRO_TEXT: str = (
-    "Skriv bara sådant som är sant. Stödpunkterna byggs enbart på det här, "
-    "och ändringar gäller från nästa fråga."
+    "Only write things that are true. The answer hints are built only on this text, "
+    "and changes apply from the next question."
 )
 
 
@@ -21,7 +21,7 @@ class ProfileDialog:
     def __init__(self, parent: tkinter.Misc, initial_text: str) -> None:
         self.result: str | None = None
         self.window = tkinter.Toplevel(parent)
-        self.window.title("Din profil")
+        self.window.title("Your profile")
         self.window.configure(bg=BACKGROUND)
         self.window.geometry(DIALOG_GEOMETRY)
         self.window.transient(parent)
@@ -44,8 +44,8 @@ class ProfileDialog:
 
         buttons = ttk.Frame(self.window)
         buttons.pack(fill="x", padx=16, pady=16)
-        ttk.Button(buttons, text="Spara", style="Primary.TButton", command=self._save).pack(side="right")
-        ttk.Button(buttons, text="Avbryt", command=self.window.destroy).pack(side="right", padx=(0, 8))
+        ttk.Button(buttons, text="Save", style="Primary.TButton", command=self._save).pack(side="right")
+        ttk.Button(buttons, text="Cancel", command=self.window.destroy).pack(side="right", padx=(0, 8))
         self.window.bind("<Escape>", lambda event: self.window.destroy())
 
     def show(self) -> str | None:
@@ -58,7 +58,7 @@ class ProfileDialog:
     def _save(self) -> None:
         new_text: str = self.text_box.get("1.0", "end").strip()
         if not new_text:
-            messagebox.showwarning("Profilen är tom", "Skriv något om dig själv innan du sparar.", parent=self.window)
+            messagebox.showwarning("Profile is empty", "Write something about yourself before saving.", parent=self.window)
             return
         self.result = new_text + "\n"
         self.window.destroy()

@@ -9,20 +9,20 @@ from pathlib import Path
 
 PROFILE_PATH: Path = Path(__file__).parent / "profile.md"
 
-DEFAULT_PROFILE_TEXT: str = """## Roll och erfarenhet
-- (t.ex. antal år, branscher, titlar)
+DEFAULT_PROFILE_TEXT: str = """## Role and experience
+- (e.g. years, industries, job titles)
 
-## Projekt jag är stolt över
-- (projekt, vad jag byggde, teknik, resultat)
+## Projects I am proud of
+- (project, what I built, technology, result)
 
-## Teknik jag kan
-- (språk, ramverk, verktyg, hur jag använder AI i mitt arbete)
+## Skills
+- (languages, frameworks, tools, how I use AI in my work)
 
-## Hur jag jobbar
-- (testning, kodgranskning, samarbete)
+## How I work
+- (testing, code review, collaboration)
 
-## Tillgänglighet och önskemål
-- (timmar per vecka, ersättning, start)
+## Availability and wishes
+- (hours per week, compensation, start date)
 """
 
 

@@ -14,7 +14,7 @@ logger = logging.getLogger("samtalsstod.settings")
 
 SETTINGS_PATH: Path = Path(__file__).parent / "settings.json"
 
-SENSITIVITY_THRESHOLDS: dict[str, float] = {"Låg": 0.02, "Medel": 0.01, "Hög": 0.005}
+SENSITIVITY_THRESHOLDS: dict[str, float] = {"Low": 0.02, "Medium": 0.01, "High": 0.005}
 WHISPER_MODELS: tuple[str, ...] = ("tiny", "base", "small")
 SILENCE_SECONDS_LIMITS: tuple[float, float] = (0.6, 3.0)
 FONT_SIZE_LIMITS: tuple[int, int] = (14, 40)
@@ -24,7 +24,7 @@ TRANSPARENCY_PERCENT_LIMITS: tuple[int, int] = (50, 100)
 @dataclass(frozen=True)
 class Settings:
     device_name: str = ""
-    sensitivity: str = "Medel"
+    sensitivity: str = "Medium"
     silence_seconds: float = 1.2
     whisper_model: str = "small"
     font_size: int = 22
