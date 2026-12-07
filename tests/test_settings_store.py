@@ -39,6 +39,7 @@ def test_unknown_keys_in_file_are_ignored(tmp_path: Path) -> None:
 @pytest.mark.parametrize("field,value", [
     ("sensitivity", "Extrem"),
     ("whisper_model", "huge"),
+    ("language", "Klingon"),
     ("silence_seconds", 0.1),
     ("font_size", 5),
     ("transparency_percent", 10),

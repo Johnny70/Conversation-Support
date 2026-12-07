@@ -17,10 +17,11 @@ def load_model(model_size: str) -> WhisperModel:
     return WhisperModel(model_size, device="cpu", compute_type="int8")
 
 
-def transcribe_utterance(model: WhisperModel, samples: np.ndarray) -> str:
-    """Returns the text, or an empty string if transcription failed (failure is logged)."""
+def transcribe_utterance(model: WhisperModel, samples: np.ndarray, language_code: str | None) -> str:
+    """language_code: e.g. "en", or None to let Whisper detect it.
+    Returns the text, or an empty string if transcription failed (failure is logged)."""
     try:
-        segments, _info = model.transcribe(samples, beam_size=1, vad_filter=True)
+        segments, _info = model.transcribe(samples, language=language_code, beam_size=1, vad_filter=True)
         return " ".join(segment.text.strip() for segment in segments).strip()
     except Exception:
         logger.exception("transcription failed")

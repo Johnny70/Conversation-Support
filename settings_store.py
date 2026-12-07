@@ -15,6 +15,11 @@ logger = logging.getLogger("samtalsstod.settings")
 SETTINGS_PATH: Path = Path(__file__).parent / "settings.json"
 
 SENSITIVITY_THRESHOLDS: dict[str, float] = {"Low": 0.02, "Medium": 0.01, "High": 0.005}
+LANGUAGE_CODES: dict[str, str | None] = {
+    "Auto": None,
+    "English": "en",
+    "Swedish": "sv",
+}
 WHISPER_MODELS: tuple[str, ...] = ("tiny", "base", "small")
 SILENCE_SECONDS_LIMITS: tuple[float, float] = (0.6, 3.0)
 FONT_SIZE_LIMITS: tuple[int, int] = (14, 40)
@@ -27,6 +32,7 @@ class Settings:
     sensitivity: str = "Medium"
     silence_seconds: float = 1.2
     whisper_model: str = "small"
+    language: str = "Auto"
     font_size: int = 22
     transparency_percent: int = 95
     always_on_top: bool = True
@@ -37,6 +43,8 @@ def validate_settings(settings: Settings) -> None:
     """Raises ValueError with a readable message if any value is out of range."""
     if settings.sensitivity not in SENSITIVITY_THRESHOLDS:
         raise ValueError(f"sensitivity must be one of {list(SENSITIVITY_THRESHOLDS)}, got {settings.sensitivity!r}")
+    if settings.language not in LANGUAGE_CODES:
+        raise ValueError(f"language must be one of {list(LANGUAGE_CODES)}, got {settings.language!r}")
     if settings.whisper_model not in WHISPER_MODELS:
         raise ValueError(f"whisper_model must be one of {WHISPER_MODELS}, got {settings.whisper_model!r}")
     low, high = SILENCE_SECONDS_LIMITS

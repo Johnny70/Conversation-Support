@@ -23,7 +23,7 @@ from faster_whisper import WhisperModel
 
 import audio_capture
 from answer_hints import build_system_prompt, make_hints
-from settings_store import SENSITIVITY_THRESHOLDS, Settings
+from settings_store import LANGUAGE_CODES, SENSITIVITY_THRESHOLDS, Settings
 from transcribe import load_model, transcribe_utterance
 
 logger = logging.getLogger("samtalsstod.pipeline")
@@ -47,11 +47,17 @@ class Pipeline:
         self.stream: sounddevice.InputStream | None = None
         self.whisper_model: WhisperModel | None = None
         self.loaded_model_size: str = ""
+        self.language_name: str = "Auto"
         threading.Thread(target=self._worker_loop, daemon=True).start()
 
     def start(self, settings: Settings) -> None:
         """Returns at once; progress and errors arrive as events."""
+        self.language_name = settings.language
         threading.Thread(target=self._start_blocking, args=(settings,), daemon=True).start()
+
+    def set_language(self, language_name: str) -> None:
+        """Takes effect from the next question, no restart needed."""
+        self.language_name = language_name
 
     def stop(self) -> None:
         self._close_stream()
@@ -101,7 +107,9 @@ class Pipeline:
 
     def _handle_utterance(self, utterance: np.ndarray) -> None:
         self.events.put(("status", "transcribing"))
-        question_text: str = transcribe_utterance(self.whisper_model, utterance)
+        question_text: str = transcribe_utterance(
+            self.whisper_model, utterance, LANGUAGE_CODES[self.language_name]
+        )
         if not question_text:
             self._report_idle()
             return
@@ -111,7 +119,7 @@ class Pipeline:
         self.events.put(("question", question_text))
         self.events.put(("status", "thinking"))
         try:
-            system_prompt: str = build_system_prompt(self.profile_provider())
+            system_prompt: str = build_system_prompt(self.profile_provider(), self.language_name)
         except ValueError:
             logger.warning("profile is empty")
             self.events.put(("hints", EMPTY_PROFILE_MESSAGE))

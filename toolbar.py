@@ -10,15 +10,17 @@ from collections.abc import Callable
 from tkinter import ttk
 
 from level_meter import LevelMeter
-from theme import ACCENT, BACKGROUND, ERROR, FONT_FAMILY, MUTED, OK, WARN
+from theme import ACCENT, BACKGROUND, BODY_FONT_SIZE, ERROR, FONT_FAMILY, MUTED, OK, WARN
+
+LANGUAGE_BOX_WIDTH_CHARS: int = 9
 
 STATUS_DISPLAY: dict[str, tuple[str, str]] = {
     "stopped": ("Not listening", MUTED),
-    "loading": ("Preparing speech recognition… (the first time can take a few minutes)", WARN),
+    "loading": ("Loading model…", WARN),
     "listening": ("Listening", OK),
-    "hearing": ("Hearing a question…", ACCENT),
-    "transcribing": ("Transcribing the question…", ACCENT),
-    "thinking": ("Preparing answer hints…", ACCENT),
+    "hearing": ("Hearing…", ACCENT),
+    "transcribing": ("Transcribing…", ACCENT),
+    "thinking": ("Thinking…", ACCENT),
 }
 RUNNING_STATUSES: tuple[str, ...] = ("listening", "hearing", "transcribing", "thinking")
 
@@ -28,6 +30,9 @@ class Toolbar(ttk.Frame):
         self,
         parent: tkinter.Misc,
         speech_threshold: float,
+        language_names: list[str],
+        current_language: str,
+        on_language_change: Callable[[str], None],
         on_toggle: Callable[[], None],
         on_open_settings: Callable[[], None],
     ) -> None:
@@ -40,12 +45,24 @@ class Toolbar(ttk.Frame):
         self.status_label = ttk.Label(self)
         self.status_label.grid(row=0, column=1, sticky="w")
         self.columnconfigure(1, weight=1)
+        ttk.Label(self, text="Language", style="Muted.TLabel").grid(row=0, column=2, padx=(8, 6))
+        self.language_var = tkinter.StringVar(value=current_language)
+        language_box = ttk.Combobox(
+            self, textvariable=self.language_var, values=language_names, state="readonly",
+            width=LANGUAGE_BOX_WIDTH_CHARS, font=(FONT_FAMILY, BODY_FONT_SIZE),
+        )
+        language_box.grid(row=0, column=3)
+        language_box.bind("<<ComboboxSelected>>", lambda event: self._language_selected(language_box, on_language_change))
         self.toggle_button = ttk.Button(self, command=on_toggle)
-        self.toggle_button.grid(row=0, column=2, padx=(8, 8))
-        ttk.Button(self, text="Settings", command=on_open_settings).grid(row=0, column=3)
+        self.toggle_button.grid(row=0, column=4, padx=(8, 8))
+        ttk.Button(self, text="Settings", command=on_open_settings).grid(row=0, column=5)
         self.meter = LevelMeter(self, speech_threshold)
-        self.meter.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(10, 0))
+        self.meter.grid(row=1, column=0, columnspan=6, sticky="ew", pady=(10, 0))
         self._show("stopped")
+
+    def _language_selected(self, language_box: ttk.Combobox, on_language_change: Callable[[str], None]) -> None:
+        language_box.selection_clear()
+        on_language_change(self.language_var.get())
 
     def is_running(self) -> bool:
         return self.status_code in RUNNING_STATUSES

@@ -20,18 +20,30 @@ Rules:
 - Use ONLY facts from the PROFILE below. Never invent employers, projects, numbers or skills.
 - If the profile does not cover the question, output exactly one line: "Not in profile - answer honestly, keep it short."
 - Otherwise output a first sentence he can start with, then 2-3 bullets of at most 12 words each.
-- Answer in the same language as the question.
+- {language_rule}
 - No introduction, no closing remarks.
 
 PROFILE:
 {profile_text}
 """
 
+AUTO_LANGUAGE_NAME: str = "Auto"
+AUTO_LANGUAGE_RULE: str = "Write the hints in the same language as the question."
+FIXED_LANGUAGE_RULE_TEMPLATE: str = (
+    "The interview is held in {language_name}. Write the hints in {language_name}, "
+    "even if the transcribed question looks like another language (transcription can be wrong)."
+)
 
-def build_system_prompt(profile_text: str) -> str:
+
+def build_system_prompt(profile_text: str, language_name: str) -> str:
+    """language_name: "Auto" or a language such as "English"."""
     if not profile_text.strip():
         raise ValueError("Profile is empty. Fill in profile.md first.")
-    return SYSTEM_PROMPT_TEMPLATE.format(profile_text=profile_text)
+    if language_name == AUTO_LANGUAGE_NAME:
+        language_rule: str = AUTO_LANGUAGE_RULE
+    else:
+        language_rule = FIXED_LANGUAGE_RULE_TEMPLATE.format(language_name=language_name)
+    return SYSTEM_PROMPT_TEMPLATE.format(profile_text=profile_text, language_rule=language_rule)
 
 
 def make_hints(system_prompt: str, question_text: str) -> str:

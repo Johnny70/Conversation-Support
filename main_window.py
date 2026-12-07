@@ -17,7 +17,7 @@ from pipeline import Pipeline
 from profile_dialog import ProfileDialog
 from profile_store import PROFILE_PATH, load_profile, profile_is_unfilled, save_profile
 from settings_dialog import SettingsDialog
-from settings_store import SENSITIVITY_THRESHOLDS, SETTINGS_PATH, Settings, save_settings
+from settings_store import LANGUAGE_CODES, SENSITIVITY_THRESHOLDS, SETTINGS_PATH, Settings, save_settings
 from theme import apply_theme
 from toolbar import Toolbar
 
@@ -43,7 +43,10 @@ class MainWindow:
 
         frame = ttk.Frame(self.root, padding=WINDOW_PADDING_PIXELS)
         frame.pack(fill="both", expand=True)
-        self.toolbar = Toolbar(frame, SENSITIVITY_THRESHOLDS[settings.sensitivity], self._toggle_listening, self._open_settings)
+        self.toolbar = Toolbar(
+            frame, SENSITIVITY_THRESHOLDS[settings.sensitivity], list(LANGUAGE_CODES), settings.language,
+            self._change_language, self._toggle_listening, self._open_settings,
+        )
         self.toolbar.pack(fill="x", pady=(0, 16))
         self.panel = AnswerPanel(frame, settings.font_size)
         self.panel.pack(fill="both", expand=True)
@@ -83,6 +86,17 @@ class MainWindow:
         self.panel.set_hint_font_size(self.settings.font_size)
         self.toolbar.set_speech_threshold(SENSITIVITY_THRESHOLDS[self.settings.sensitivity])
 
+    def _change_language(self, language_name: str) -> None:
+        self.settings = replace(self.settings, language=language_name)
+        self.pipeline.set_language(language_name)
+        self._save_settings()
+
+    def _save_settings(self) -> None:
+        try:
+            save_settings(SETTINGS_PATH, self.settings)
+        except OSError:
+            logger.exception("could not save settings to %s", SETTINGS_PATH)
+
     def _toggle_listening(self) -> None:
         if self.toolbar.is_running():
             self.pipeline.stop()
@@ -103,7 +117,7 @@ class MainWindow:
             return
         was_running: bool = self.toolbar.is_running()
         self.settings = new_settings
-        save_settings(SETTINGS_PATH, new_settings)
+        self._save_settings()
         self._apply_display_settings()
         if was_running:
             self.pipeline.stop()
@@ -147,8 +161,6 @@ class MainWindow:
 
     def _close(self) -> None:
         self.pipeline.stop()
-        try:
-            save_settings(SETTINGS_PATH, replace(self.settings, window_geometry=self.root.geometry()))
-        except OSError:
-            logger.exception("could not save window position")
+        self.settings = replace(self.settings, window_geometry=self.root.geometry())
+        self._save_settings()
         self.root.destroy()

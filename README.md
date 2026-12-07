@@ -21,6 +21,8 @@ macOS asks for microphone access for the terminal (BlackHole counts as an input)
 ## Use
 - **The bar** under the status line shows the audio level. The tick is where speech is detected;
   if the bar never passes the tick while the agent talks, raise *Sensitivity* in Settings.
+- **Language** (top bar) tells both Whisper and Claude which language the interview is in.
+  Change it any time during the call; it applies from the next question. *Auto* detects it per question.
 - **Previous / Next** browse earlier questions.
 - **Test question:** type a question at the bottom to try without audio.
 - Window position and all settings are saved. Drag the window to your second screen once.
